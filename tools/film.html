@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../style.css">
+<style>
+body { width: 1920px; height: 1080px; overflow: hidden; }
+#photo { overflow: visible; width: 1700px; height: 1080px; position: absolute; left: 110px; top: 0; z-index: 1; }
+.band { position: absolute; left: 0; width: 1920px; }
+.cap { position: absolute; z-index: 2; font: 66px/1.08 Bagel; width: 640px; top: 48px; }
+#l { left: 90px; } #r { right: 90px; text-align: right; }
+#end { position: absolute; inset: 0; background: var(--wall); z-index: 3; overflow: hidden; }
+#end img { position: absolute; width: 560px; box-shadow: 0 10px 0 #1c2b3a22; }
+#end h1 { position: absolute; left: 90px; top: 70px; font-size: 150px; }
+#end p { position: absolute; left: 96px; top: 236px; font: 50px/1.2 Bagel; margin: 0; width: 760px; }
+</style>
+<div class="band" id="b1"></div><div class="band" id="b2"></div>
+<svg id="photo"></svg><div class="cap" id="l"></div><div class="cap" id="r"></div>
+<div id="end"><h1>Class Act</h1><p></p></div>
+<script src="../nets.js"></script><script src="../class.js"></script><script src="../cards.js"></script><script src="../scene.js"></script>
+<script>
+const $ = i => document.getElementById(i), scene = new Scene($('photo')), set = SETS.daydream, N = set.nets[26];
+scene.build(set, 26, false);
+document.querySelectorAll('.bench').forEach(r => { r.setAttribute('x', -300); r.setAttribute('width', 1840); });
+const k = 1700 / 1240, off = (1080 - scene.H * k) / 2;
+const top1 = (scene.pos.A1.y + 66) * k + off, top2 = (484 + 66 * 1.15) * k + off;
+$('b1').style.cssText = `top:${top1}px;height:2000px;background:var(--b1)`;
+$('b2').style.cssText = `top:${top2}px;height:2000px;background:var(--b2)`;
+const runs = (kind, ok) => DOODLES[kind].filter((d, i) => { const r = think(N, squares(d)); return i !== ICONS[kind] && d.length < 5 && r.winners.length === 1 && (set.kinds[r.winners[0]] === kind) === ok && r.eyes.filter(Boolean).length > (ok ? 5 : 2); });
+const wrong = set.kinds.flatMap(k => DOODLES[k].filter(d => { const r = think(N, squares(d)); return d.length < 6 && r.winners.length === 1 && set.kinds[r.winners[0]] !== k; }))[0];
+const shots = [
+  { d: runs('ice cream', true)[0], draw: 2.4, speed: 1, hold: 1.6 },
+  { d: runs('hourglass', true)[0], draw: .9, speed: 2.1, hold: 1.1, l: 'Everyone does one tiny sum.' },
+  { d: wrong, draw: .9, speed: 2.1, hold: 1.7, l: 'It gets some wrong.', r: '93% right on doodles it never saw' },
+];
+let at = 0;
+for (const s of shots) { s.at = at; at += s.draw + scene.end / s.speed + s.hold; }
+const LENGTH = at + 5.5;
+const partial = (strokes, u) => {
+  let left = strokes.reduce((n, s) => n + s.length / 2, 0) * u; const out = [];
+  for (const s of strokes) { if (left <= 0) break; const f = [...s.slice(0, 2 * Math.ceil(left))]; const n = Math.floor(left); if (n * 2 < s.length && n > 0) { const a = left - n; f.splice(n * 2, 9, s[n * 2 - 2] + (s[n * 2] - s[n * 2 - 2]) * a, s[n * 2 - 1] + (s[n * 2 + 1] - s[n * 2 - 1]) * a); } out.push(f); left -= s.length / 2; }
+  return out;
+};
+const imgs = [1, 2, 3, 4, 5].map((n, i) => { const m = new Image(); m.src = `../../film/${n}.png`; $('end').append(m); return m; });
+function frame(t) {
+  $('end').style.display = t >= at ? '' : 'none';
+  if (t >= at) {
+    const u = t - at;
+    imgs.forEach((m, i) => { const e = pop((u - .15 - i * .28) / .5); m.style.left = [90, 520, 930, 1330, 1130][i] + 'px'; m.style.top = [430, 470, 420, 480, 60][i] + (1 - e) * 1100 + 'px'; m.style.transform = `rotate(${[-4, 3, -2, 4, 2][i]}deg)`; m.style.zIndex = [2, 3, 4, 5, 1][i]; });
+    $('end').querySelector('p').textContent = 'Print the cards for 16 to 32 people. Free and open source.';
+    return;
+  }
+  const s = shots.findLast(s => t >= s.at), u = t - s.at, i = shots.indexOf(s);
+  scene.t = Math.max(0, Math.min(scene.end, (u - s.draw) * s.speed));
+  scene.show(partial(s.d, clamp(u / (s.draw - .3))));
+  const T = scene.t;
+  const c = i ? [s.l, s.r || ''] : T <= 0 ? ['26 people.', 'One neural network.'] : T < scene.tM - .2 ? ['Each table sees one piece.', ''] : T < scene.tO - .1 ? ['', 'This row only sees hands.'] : T < scene.tW ? ['The last row only sees that row.', ''] : ['None of them saw the whole drawing.', ''];
+  $('l').textContent = c[0]; $('r').textContent = c[1];
+}
+</script>

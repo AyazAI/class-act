@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Act: turn a class into a neural network</title>
+<meta name="description" content="Printable cards that turn a class into a neural network. Together they recognise a drawing none of them has seen whole.">
+<meta property="og:title" content="Class Act">
+<meta property="og:description" content="Printable cards that turn a class into a neural network.">
+<meta property="og:image" content="https://ayazai.github.io/class-act/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2b632'/%3E%3Cpath d='M12 30V8a3 3 0 0 1 6 0v22z' fill='%231c2b3a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Class Act</h1>
+  <p>Print a card for everyone in the room. Together they recognise a drawing that none of them has seen whole.</p>
+</header>
+<main>
+  <div class="stage">
+    <svg id="photo" role="group" aria-label="A class arranged as a neural network"></svg>
+    <p id="hint">Draw here</p>
+    <div class="bar">
+      <button id="go" class="big">Ask the class</button>
+      <button id="next">Another doodle</button>
+      <button id="clear">Draw my own</button>
+      <p id="result" role="status"></p>
+    </div>
+  </div>
+
+  <section class="desk">
+    <div class="print">
+      <h2>Print it for your class</h2>
+      <fieldset><legend>What they will recognise</legend><div id="sets"></div></fieldset>
+      <fieldset><legend>People in the network</legend><div id="sizes"></div></fieldset>
+      <p id="sizenote"></p>
+      <button id="print" class="big">Print the pack</button>
+      <p id="pages"></p>
+    </div>
+    <div class="peek">
+      <h2 id="peekname"></h2>
+      <div id="peek"></div>
+      <p id="tally"></p>
+      <button id="sleep"></button>
+    </div>
+  </section>
+
+  <section class="words">
+    <div>
+      <h2>How it plays</h2>
+      <p>Cut a drawing into four and give one piece to each table. Everyone at a table looks for something different in their piece, does one small sum, and puts a hand up or doesn't.</p>
+      <p>The M row can't see the drawing. They only count hands. The four answers at the back only see the M row, and the one with the most fingers up wins.</p>
+      <p>No computers needed once it's printed. The pack has a teacher's page, eight ready-made doodles, blank sheets and all the cards.</p>
+    </div>
+    <div>
+      <h2>Then let it learn</h2>
+      <p>For a second lesson, the four answers swap their cards for a sheet of zeros. After every wrong guess they add or take away 1, following one rule.</p>
+      <p id="learned"></p>
+    </div>
+    <div>
+      <h2>Does it work?</h2>
+      <p id="works"></p>
+      <p>That's a computer playing every part. <b>It hasn't been tried with a real class yet.</b> If you try it, please <a href="https://github.com/AyazAI/class-act/issues">say how it went</a>.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Free and open source: <a href="https://github.com/AyazAI/class-act">code on GitHub</a>. The cards were trained on doodles from <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw!</a> by Google (CC BY 4.0). What you draw stays on this page.</p>
+</footer>
+<div id="pack"></div>
+<script src="nets.js"></script>
+<script src="class.js"></script>
+<script src="cards.js"></script>
+<script src="scene.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
